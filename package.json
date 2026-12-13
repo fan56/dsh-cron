@@ -24,7 +24,7 @@
     "locale/*.json"
   ],
   "engines": {
-    "node": ">=22.19.0"
+    "node": "^24.22.3 || >=26.13.1"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

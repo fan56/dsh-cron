@@ -1,4 +1,4 @@
-# e2e image: Ubuntu 24.04 + Node 22 + tmux + a global dsh install + the
+# e2e image: Ubuntu 24.04 + Node 24 + tmux + a global dsh install + the
 # plugin tarball built from THIS source tree.
 #
 # BASE_IMAGE and NODE_DIST_BASE are build args so the same Containerfile
@@ -8,7 +8,7 @@
 ARG BASE_IMAGE=docker.io/library/ubuntu:24.04
 FROM ${BASE_IMAGE}
 
-ARG NODE_VERSION=22.23.2
+ARG NODE_VERSION=24.22.3
 ARG NODE_DIST_BASE=https://nodejs.org/dist
 ARG PNPM_VERSION=10.33.0
 # DSH_VERSION is resolved by e2e/run-e2e.sh with the same "newest of the

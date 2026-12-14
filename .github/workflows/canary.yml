@@ -1,0 +1,33 @@
+# Non-blocking upstream watcher: reports newer dsh dist-tags without
+# touching the pinned closure. The pin only moves in a source-adaptation
+# PR (BUMP RULE in ci.yml / release.yml / e2e/run-e2e.sh).
+name: Canary
+on:
+  schedule:
+    - cron: '23 8 * * *'
+  workflow_dispatch:
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Report newer dsh dist-tags
+        run: |
+          PIN='0.3.0-rc.1'
+          TAGS=$(npm view @deepseek-ai/dsh dist-tags --json)
+          NEWER=$(PIN="$PIN" TAGS="$TAGS" node -e '
+            const tags=JSON.parse(process.env.TAGS), pin=process.env.PIN;
+            const cmp=(a,b)=>{const [na,pa]=a.split("-"),[nb,pb]=b.split("-");
+              const A=na.split(".").map(Number),B=nb.split(".").map(Number);
+              for(let i=0;i<3;i++){if((A[i]||0)!==(B[i]||0))return (A[i]||0)-(B[i]||0);}
+              if(pa&&pb)return pa===pb?0:(pa<pb?-1:1);
+              if(pa)return -1; if(pb)return 1; return 0;};
+            const hits=[];
+            for(const [k,v] of Object.entries(tags)){ if(["latest","next"].includes(k)&&cmp(v,pin)>0) hits.push(k+"="+v); }
+            console.log(hits.join(" "));')
+          if [ -n "$NEWER" ]; then
+            echo "::warning::newer dsh dist-tag(s) available: $NEWER (pinned $PIN) — bump SUPPORTED in a source-adaptation PR, not by floating"
+            echo "newer: $NEWER" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "pinned $PIN is current across latest/next"
+          fi

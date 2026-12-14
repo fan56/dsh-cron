@@ -64,6 +64,19 @@ function lastInputText(messages) {
 	return JSON.stringify(last.content ?? last);
 }
 
+// User content reaches the wire either as a plain string (hosts that join the
+// text blocks) or as a text-block array (dsh 0.3.0 passes the blocks through:
+// dsh-llm-pi-ai `textBlocks`). Join the block texts so the line-oriented
+// parsers below see real quotes: a JSON-stringified array turns every
+// task_id_json quote into a backslash-escaped one, which hid the ids and
+// made every fire report land as unknown-task under 0.3.0-rc.1.
+function contentText(content) {
+	if (typeof content === 'string') return content;
+	if (Array.isArray(content)) {
+		return content.map((part) => (typeof part === 'string' ? part : (part?.text ?? ''))).join('\n');
+	}
+	return JSON.stringify(content ?? '');
+}
 function anyMessageText(messages) {
 	return JSON.stringify(messages);
 }
@@ -87,7 +100,7 @@ function decide(messages, hasTools) {
 	// forever, so the fire branch must key on the newest real message only.
 	const isRt = (t) => t.includes('Current runtime context');
 	const lastReal = [...messages].reverse()
-		.map((m) => ({ role: m.role, text: typeof m.content === 'string' ? m.content : JSON.stringify(m.content ?? m) }))
+		.map((m) => ({ role: m.role, text: contentText(m.content ?? m) }))
 		.find((m) => m.role !== 'assistant' && m.role !== 'tool' && !isRt(m.text));
 	const last = lastReal?.text ?? '';
 	const all = anyMessageText(messages);

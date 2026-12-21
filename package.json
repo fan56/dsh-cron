@@ -1,7 +1,7 @@
 {
   "name": "@aiwayds/dsh-cron",
   "version": "0.7.2",
-  "description": "dsh plugin: cron scheduling — bounded tasks with calendar & interval rules, delivered to live agents",
+  "description": "Bounded cron jobs for dsh: real cron expressions, one bound session.",
   "license": "Apache-2.0",
   "type": "module",
   "main": "lib/index.js",
@@ -21,7 +21,9 @@
     "skill",
     "cordis.patch.yml",
     "icon.svg",
-    "locale/*.json"
+    "locale/*.json",
+    "README.md",
+    "detail"
   ],
   "engines": {
     "node": "^24.22.3 || >=26.13.1"

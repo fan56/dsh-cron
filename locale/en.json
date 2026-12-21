@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "dsh-cron",
-    "description": "Cron scheduling: bounded tasks with calendar & interval rules, delivered to live agents."
+    "description": "Bounded cron jobs for dsh: real cron expressions, one bound session.",
+    "detail": "detail/DETAIL.md"
   }
 }

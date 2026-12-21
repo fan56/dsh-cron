@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "dsh-cron",
-    "description": "定时调度：日历与间隔规则的有界任务，投递给在线 agent。"
+    "description": "dsh 有界定时任务：真实 cron 表达式，投递到绑定的会话。",
+    "detail": "detail/DETAIL.zh.md"
   }
 }

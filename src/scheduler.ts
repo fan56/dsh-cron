@@ -76,6 +76,8 @@ export interface EngineOptions {
 	deliver: (agent: AgentLike, text: string, policy: 'followup' | 'steer') => Promise<DeliveryOutcome>;
 	/** Override the framing text (tests); defaults to the dsh-schedule-style renderer. */
 	framing?: FramingHooks;
+	/** Optional observer invoked after in-memory task mutations (e.g. UI refresh). */
+	onChange?: () => void;
 }
 
 export interface CreateTaskInput {
@@ -163,6 +165,14 @@ export class CronEngine {
 		return { skipped, missed, unbound };
 	}
 
+	private notifyChange(): void {
+		try {
+			this.opts.onChange?.();
+		} catch {
+			// Observer failures must never interfere with scheduling.
+		}
+	}
+
 	/** Validate raw tool input and create a task. Throws RuleInputError on bad input. */
 	async createTask(input: CreateTaskInput, createdBy: string): Promise<CronTask> {
 		const now = this.opts.clock.now();
@@ -212,6 +222,7 @@ export class CronEngine {
 		};
 		this.tasks.set(task.id, task);
 		await this.persist(task);
+		this.notifyChange();
 		return task;
 	}
 
@@ -241,6 +252,8 @@ export class CronEngine {
 		if (!task.recurring) {
 			await this.archive(taskId, patch.status === 'completed' ? 'done' : 'failed');
 			archived = true;
+		} else {
+			this.notifyChange();
 		}
 		return { ok: true, archived };
 	}
@@ -327,6 +340,7 @@ export class CronEngine {
 		const updated = withFire({ ...task, cursorAt: now, lastFiredAt: now }, fire, this.opts.config.fireHistoryLimit);
 		this.tasks.set(id, updated);
 		await this.persist(updated);
+		this.notifyChange();
 	}
 
 	private async settleCursor(id: string, now: number): Promise<void> {
@@ -335,6 +349,7 @@ export class CronEngine {
 		const updated = { ...task, cursorAt: now };
 		this.tasks.set(id, updated);
 		await this.persist(updated);
+		this.notifyChange();
 	}
 
 	private async archiveWithFire(id: string, fire: FireRecord, now: number, status: HistoryStatus): Promise<void> {
@@ -344,6 +359,7 @@ export class CronEngine {
 		await this.writeHistory(updated, status, now);
 		this.tasks.delete(id);
 		await this.opts.store.remove(id);
+		this.notifyChange();
 	}
 
 	private async archive(id: string, status: HistoryStatus): Promise<void> {
@@ -352,6 +368,7 @@ export class CronEngine {
 		await this.writeHistory(task, status, this.opts.clock.now());
 		this.tasks.delete(id);
 		await this.opts.store.remove(id);
+		this.notifyChange();
 	}
 
 	private async writeHistory(task: CronTask, status: HistoryStatus, endedAt: number): Promise<void> {

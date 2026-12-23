@@ -57,6 +57,7 @@ import {
 import { defaultCronDir, resolveDshHome } from './paths.ts'
 import { runLegacySettingsImport, type LegacyImportLogger, type SettingsUpdateSeam } from './legacy-import.ts'
 import { cronFireMessage } from './fire-message.ts'
+import { mountUiSurface } from './ui-surface.ts'
 import { systemClock, type CronConfig, type CronTask } from './types.ts'
 
 // ---------------------------------------------------------------------------
@@ -284,6 +285,7 @@ export async function apply(ctx: Context, config: CronRuntimeConfig): Promise<vo
     }
   }
 
+  let refreshUi = (): void => {}
   const engine = new CronEngine({
     clock: systemClock,
     store,
@@ -306,7 +308,16 @@ export async function apply(ctx: Context, config: CronRuntimeConfig): Promise<vo
       cwdOf: (createdBy) => host().agents.get(createdBy)?.session?.header?.cwd,
     }),
     deliver,
+    onChange: () => refreshUi(),
   })
+
+  const uiSurface = mountUiSurface({
+    ctx,
+    listTasks: () => engine.listTasks(),
+    now: () => systemClock.now(),
+  })
+  refreshUi = () => uiSurface.refresh()
+  ctx.effect(() => () => uiSurface.dispose(), 'dsh-cron: ui-surface')
 
   // Optional service hooks: each fires when (or if) the host mounts the
   // service; the plugin must work without any of them.
@@ -342,6 +353,7 @@ export async function apply(ctx: Context, config: CronRuntimeConfig): Promise<vo
         ctx.logger.info(`cron: rehydrated store at ${dir} — ${parts.join(', ')}`)
         const pruned = await pruneOrphanTasks(engine, sessionExists)
         if (pruned > 0) ctx.logger.info(`cron: archived ${pruned} task(s) whose session no longer exists (ADR 0010)`)
+        uiSurface.refresh()
       })
       .catch((error: unknown) => {
         ctx.logger.warn(`cron: rehydrate failed: ${error instanceof Error ? error.message : String(error)}`)
@@ -408,9 +420,9 @@ export async function apply(ctx: Context, config: CronRuntimeConfig): Promise<vo
     cmdCtx.effect(() => {
       const definition: CommandDefinition = {
         name: 'cron',
-        description: '定时任务：list | create | delete | fires | history | help（绑定会话、有界、可追溯）',
+        description: '定时任务：list | create | delete | fires | history | ui | help（绑定会话、有界、可追溯）',
         input: {
-          hint: '[list | create "<cron|every=N>" "<prompt>" [--once] [--steer] [--self] [--new-session] (--for=<seconds>|--until=<iso>) [--start=<iso>] | delete <id> | fires <id> | history [N] | help]',
+          hint: '[list | create "<cron|every=N>" "<prompt>" [--once] [--steer] [--self] [--new-session] (--for=<seconds>|--until=<iso>) [--start=<iso>] | delete <id> | fires <id> | history [N] | ui | help]',
         },
         handler: (invocation) => handle(invocation),
       }
@@ -438,6 +450,8 @@ export async function apply(ctx: Context, config: CronRuntimeConfig): Promise<vo
           return await doFires(rest[0] ?? '')
         case 'history':
           return await doHistory(rest[0] ?? '10')
+        case 'ui':
+          return await doUi()
         case 'help':
         case '?':
           return ok(HELP)
@@ -465,6 +479,12 @@ export async function apply(ctx: Context, config: CronRuntimeConfig): Promise<vo
     const tasks = engine.listTasks()
     if (tasks.length === 0) return ok('当前没有定时任务。')
     return ok(`${tasks.length} 个任务：\n\n${tasks.map((t) => describe(t)).join('\n\n')}`)
+  }
+
+  async function doUi(): Promise<CommandResult> {
+    if (!uiSurface.active) return doList()
+    uiSurface.openPanel()
+    return ok('已打开 Cron Jobs 面板。')
   }
 
   async function doCreate(args: string[], invocation: CommandInvocation): Promise<CommandResult> {
@@ -602,6 +622,7 @@ const HELP = [
   '  /cron delete <id>                         — 删除并归档',
   '  /cron fires <id>                          — 某任务的触发记录（每任务留最近 N 条）',
   '  /cron history [N=10]                      — 归档历史',
+  '  /cron ui                                  — 打开 Cron Jobs 面板（无 UI 时回退 list）',
   '  /cron help                                — 本帮助',
   '',
   '更推荐直接用自然语言让模型调 cron_create / cron_list / cron_delete / cron_report。',

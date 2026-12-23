@@ -2,8 +2,12 @@
 
 ## Unreleased
 
+## 0.7.7 (2026-12-23)
+
 ### Added
 
+- **Optional Tier-A `ctx.uiSurface` integration (ADR-0015)** (`src/ui-surface.ts`) — zero runtime dependencies, structural typing only. When the host exposes `ctx.uiSurface`, mounts a right-aligned `jobs` status pill (active count & next fire time) and a 2-tab `Cron Jobs` panel (`Jobs` table: ID / Schedule / Status / Last Run; `Summary` kv: Total / Active / Paused / Next Fire) with a `refresh` action, auto-syncs on task mutations and fires via `CronEngine`'s optional `onChange` hook, adds `/cron ui` (falling back to text `list` when the surface is absent), and disposes cleanly on unload.
+- **Unit tests** (`test/ui-surface.test.mjs`) — verifies absent-surface no-op safety, Cordis direct-property guard & `forPlugin` scoping, status/panel registration and block rendering, `refresh` action dispatch, `/cron ui` open/fallback, and clean disposal.
 - **npm packaged upgrade regression test** (`test/packaged-upgrade.test.mjs`) — installs the published baseline release and upgrades it to the locally packed tarball, asserting the published manifest carries no `preinstall`/`install`/`postinstall` hook, that the upgrade emits no pnpm 11 unapproved-build report, and that the bundle patch and plugin entry still ship — the npm upgrade path regression for pnpm 11 `strictDepBuilds` (see dsh-subagent-registry#10).
 
 ## 0.7.1 (2026-11-13)

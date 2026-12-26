@@ -6,7 +6,6 @@
   **给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的有界定时任务：真实 cron 表达式与短间隔规则，只投递到绑定的那一个会话。**
 
   [![npm version](https://img.shields.io/npm/v/@aiwayds/dsh-cron.svg?label=npm)](https://www.npmjs.com/package/@aiwayds/dsh-cron)
-  [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/fan56/dsh-cron/blob/main/LICENSE)
   [![dsh plugin](https://img.shields.io/badge/dsh-plugin-2A7BFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
 
   [English](README.md) | [简体中文](README.zh.md)
@@ -61,4 +60,4 @@ dsh plugin --profile tui add @aiwayds/dsh-cron
 
 ---
 
-*License: Apache-2.0.*
+本项目基于 [Apache 2.0-NC 许可证](./LICENSE) 发布（标识：LicenseRef-Apache-2.0-NC；NC 指 No Claude，不是 Non-Commercial）。该许可证为 source-available 许可，不是 OSI 认可的开源许可证。许可证文本取自 [try-works/apachenc](https://github.com/try-works/apachenc)，仅删去了其中可选的自动化代理提示段。Copyright 2026 fan56。

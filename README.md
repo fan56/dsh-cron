@@ -6,7 +6,6 @@
   **Bounded cron jobs for the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): real cron expressions and short intervals, delivered to exactly one bound session.**
 
   [![npm version](https://img.shields.io/npm/v/@aiwayds/dsh-cron.svg?label=npm)](https://www.npmjs.com/package/@aiwayds/dsh-cron)
-  [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/fan56/dsh-cron/blob/main/LICENSE)
   [![dsh plugin](https://img.shields.io/badge/dsh-plugin-2A7BFF.svg)](https://github.com/deepseek-ai/deepseek-harness)
 
   [English](README.md) | [简体中文](README.zh.md)
@@ -61,4 +60,4 @@ dsh plugin --profile tui add @aiwayds/dsh-cron
 
 ---
 
-*License: Apache-2.0.*
+Licensed under the [Apache 2.0-NC License](./LICENSE) (identifier: LicenseRef-Apache-2.0-NC; NC = No Claude, not Non-Commercial). Source-available, not OSI-approved open source. The license text comes from [try-works/apachenc](https://github.com/try-works/apachenc) with its optional automated-agent notice removed. Copyright 2026 fan56.

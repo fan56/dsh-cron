@@ -76,7 +76,9 @@ export interface CronFireMessageSource {
   readonly kind: 'cron'
 }
 
-declare module '@deepseek-ai/dsh-llm' {
+import type {} from '@deepseek-ai/dsh-llm/types'
+
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     cron: CronFireMessageSource
   }
@@ -386,10 +388,12 @@ export async function apply(ctx: Context, config: CronRuntimeConfig): Promise<vo
           ...rest,
         ]
       })
-      const stop = ctx.on('workspace/session-stop', async ({ sessionId }) => {
-        const cancelled = await cancelTasksOfSession(engine, sessionId)
-        if (cancelled.length > 0) {
-          ctx.logger.info(`cron: session ${sessionId} stopped; ${cancelled.length} attached task(s) cancelled (ADR 0010)`)
+      const stop = ctx.on('workspace/session-stop', async ({ sessionIds }) => {
+        for (const sessionId of sessionIds) {
+          const cancelled = await cancelTasksOfSession(engine, sessionId)
+          if (cancelled.length > 0) {
+            ctx.logger.info(`cron: session ${sessionId} stopped; ${cancelled.length} attached task(s) cancelled (ADR 0010)`)
+          }
         }
       })
       return () => {
